@@ -1,4 +1,4 @@
-import { assertDirectoryLock } from "./filesystem-lock.js";
+import { assertDirectoryLock, comparablePath } from "./filesystem-lock.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -29,7 +29,7 @@ export async function markMemoryChanged(
       { flag: "wx", mode: 0o600 },
     );
     // Concurrent replacements of the same marker can fail with EPERM on Windows.
-    await publishRevision(target, async () => {
+    await publishRevision(comparablePath(target), async () => {
       assertDirectoryLock();
       await fs.rename(temporary, target);
     });
